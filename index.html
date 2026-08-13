@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WordRight — English Word Mastery</title>
+<style>
+:root {
+  --bg:#0f172a; --surface:#1e293b; --s2:#273549; --border:#334155;
+  --accent:#6366f1; --a2:#22d3ee; --gold:#f59e0b; --green:#10b981;
+  --red:#ef4444; --purple:#a855f7; --text:#f1f5f9; --muted:#94a3b8; --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+
+/* ── ONBOARDING ── */
+#onboarding{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.ob-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px 32px;max-width:500px;width:100%;text-align:center;animation:fadeUp .5s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.ob-logo{font-size:2.8rem;font-weight:900;color:var(--accent)}.ob-logo span{color:var(--a2)}
+.ob-sub{color:var(--muted);font-size:.9rem;margin-bottom:26px;margin-top:4px}
+.avatar-grid{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:20px}
+.av-opt{width:56px;height:56px;border-radius:50%;font-size:1.7rem;cursor:pointer;border:3px solid var(--border);background:var(--s2);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.av-opt.sel{border-color:var(--accent);box-shadow:0 0 0 4px rgba(99,102,241,.3);transform:scale(1.1)}
+.ob-input{width:100%;padding:13px 16px;border-radius:var(--r);border:2px solid var(--border);background:var(--s2);color:var(--text);font-size:1rem;outline:none;margin-bottom:12px;transition:border-color .2s;text-align:center}
+.ob-input:focus{border-color:var(--accent)}
+.level-row{display:flex;gap:8px;margin-bottom:20px}
+.lv-btn{flex:1;padding:10px 4px;border-radius:var(--r);border:2px solid var(--border);background:var(--s2);color:var(--muted);cursor:pointer;font-size:.82rem;font-weight:700;transition:all .2s;text-align:center}
+.lv-btn.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.start-btn{width:100%;padding:14px;border-radius:var(--r);background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;font-size:1rem;font-weight:800;border:none;cursor:pointer;transition:opacity .2s;letter-spacing:.3px}
+.start-btn:hover{opacity:.88}
+.saved-section{margin-top:16px}
+.saved-chip{display:inline-flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--border);border-radius:99px;padding:6px 14px;cursor:pointer;font-size:.83rem;font-weight:600;transition:border-color .2s;margin:4px}
+.saved-chip:hover{border-color:var(--accent)}
+.ob-err{color:var(--red);font-size:.82rem;margin-bottom:8px;display:none}
+
+/* ── PARTICLES ── */
+#particles{position:fixed;pointer-events:none;inset:0;z-index:998;overflow:hidden}
+.pt{position:absolute;border-radius:50%;opacity:0;animation:ptfly 1.3s ease-out forwards}
+@keyframes ptfly{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-140px) scale(0);opacity:0}}
+
+/* ── TOAST ── */
+#toast{position:fixed;top:76px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:9px 22px;font-size:.88rem;font-weight:700;z-index:600;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── HEADER ── */
+header{width:100%;background:var(--surface);border-bottom:1px solid var(--border);padding:11px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;gap:10px;flex-wrap:wrap}
+.h-left{display:flex;align-items:center;gap:12px}
+.logo{font-size:1.25rem;font-weight:900;color:var(--accent)}.logo span{color:var(--a2)}
+.user-chip{display:flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--border);border-radius:99px;padding:5px 12px 5px 5px;cursor:pointer;transition:border-color .2s}
+.user-chip:hover{border-color:var(--accent)}
+.u-av{width:26px;height:26px;border-radius:50%;font-size:.95rem;display:flex;align-items:center;justify-content:center;background:var(--s2)}
+.u-name{font-size:.8rem;font-weight:700}
+.u-lv{font-size:.68rem;color:var(--a2);font-weight:600;margin-left:2px}
+.h-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stat-pill{background:var(--s2);border:1px solid var(--border);padding:4px 11px;border-radius:99px;font-size:.78rem;color:var(--muted)}
+.stat-pill b{color:var(--text)}
+.snd-btn{background:none;border:1px solid var(--border);border-radius:50%;width:32px;height:32px;color:var(--muted);cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.snd-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── XP BAR ── */
+.xp-strip{width:100%;background:var(--surface);border-bottom:1px solid var(--border);padding:5px 18px}
+.xp-inner{display:flex;align-items:center;gap:9px;max-width:840px;margin:0 auto}
+.lv-badge{background:var(--accent);color:#fff;font-size:.68rem;font-weight:900;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.xp-track{flex:1;height:5px;background:var(--s2);border-radius:99px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--a2));border-radius:99px;transition:width .7s cubic-bezier(.34,1.56,.64,1)}
+.xp-lbl{font-size:.7rem;color:var(--muted);white-space:nowrap}
+
+/* ── MAIN ── */
+main{width:100%;max-width:840px;padding:22px 14px 70px}
+.tabs{display:flex;gap:7px;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:7px 16px;border-radius:99px;font-size:.83rem;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--muted);transition:all .2s}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab:hover:not(.active){border-color:var(--accent);color:var(--text)}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:16px}
+.sec-head{margin-bottom:14px}
+.sec-head h2{font-size:1.15rem;font-weight:800}
+.sec-head p{color:var(--muted);font-size:.83rem;margin-top:3px}
+
+/* ── PROGRESS BAR ── */
+.pb-wrap{margin-bottom:14px}
+.pb-row{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:4px}
+.pb{height:7px;background:var(--s2);border-radius:99px;overflow:hidden}
+.pb-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--a2));border-radius:99px;transition:width .4s}
+
+/* ── WORD DISPLAY ── */
+.w-def{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:5px;font-style:italic}
+.w-prompt{text-align:center;margin:12px 0;font-size:1.8rem;font-weight:900;letter-spacing:3px;color:var(--gold);text-shadow:0 0 30px rgba(245,158,11,.2)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.opt{padding:12px 14px;border-radius:var(--r);border:2px solid var(--border);background:var(--s2);color:var(--text);font-size:.95rem;font-weight:700;cursor:pointer;transition:all .18s;text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent);background:rgba(99,102,241,.1);transform:translateY(-1px)}
+.opt.correct{border-color:var(--green);background:rgba(16,185,129,.15);color:var(--green);animation:popIn .3s ease}
+.opt.wrong{border-color:var(--red);background:rgba(239,68,68,.1);color:var(--red);animation:shake .3s ease}
+@keyframes popIn{0%{transform:scale(.93)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* ── FEEDBACK ── */
+.fb{margin-top:12px;padding:12px 14px;border-radius:var(--r);font-size:.86rem;display:none;line-height:1.6}
+.fb.show{display:block;animation:fadeSlide .25s ease}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fb.cfb{background:rgba(16,185,129,.1);border:1px solid var(--green);color:#6ee7b7}
+.fb.wfb{background:rgba(239,68,68,.08);border:1px solid var(--red);color:#fca5a5}
+.nxt-btn{margin-top:12px;width:100%;padding:12px;border-radius:var(--r);background:var(--accent);color:#fff;font-size:.95rem;font-weight:800;border:none;cursor:pointer;display:none}
+.nxt-btn:hover{opacity:.88}
+.nxt-btn.show{display:block}
+
+/* ── STREAK ── */
+.streak-row{display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:11px 15px;margin-bottom:16px}
+.sk-icon{font-size:1.25rem}
+.sk-txt{flex:1}
+.sk-ct{font-size:1.35rem;font-weight:900;color:var(--gold);transition:transform .2s}
+.sk-ct.bump{animation:popIn .3s ease}
+
+/* ── SPELLING ── */
+.sp-inp{width:100%;padding:13px 16px;border-radius:var(--r);border:2px solid var(--border);background:var(--s2);color:var(--text);font-size:1.1rem;font-weight:700;outline:none;text-align:center;letter-spacing:2px;transition:border-color .2s;margin-bottom:10px}
+.sp-inp:focus{border-color:var(--accent)}
+.sp-inp.correct{border-color:var(--green)}
+.sp-inp.wrong{border-color:var(--red);animation:shake .3s ease}
+.chk-btn{width:100%;padding:12px;border-radius:var(--r);background:var(--a2);color:#0f172a;font-size:.95rem;font-weight:800;border:none;cursor:pointer}
+.chk-btn:hover{opacity:.88}
+
+/* ── WORD CARDS ── */
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px}
+.wcard{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:10px;text-align:center;cursor:pointer;transition:all .2s}
+.wcard:hover{border-color:var(--accent);transform:translateY(-2px)}
+.wcard .ww{font-weight:800;font-size:.9rem}
+.wcard .wt{font-size:.68rem;color:var(--muted);margin-top:2px}
+.wcard.mastered{border-color:var(--green);background:rgba(16,185,129,.07)}
+.wcard.mastered .ww{color:var(--green)}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.68rem;font-weight:800;margin-left:6px}
+.bd-d{background:rgba(245,158,11,.2);color:var(--gold)}
+.bd-i{background:rgba(99,102,241,.2);color:#a5b4fc}
+.bd-m{background:rgba(34,211,238,.2);color:var(--a2)}
+
+/* ── PROFILE PANEL ── */
+#profilePanel{position:fixed;right:-360px;top:0;width:340px;height:100vh;background:var(--surface);border-left:1px solid var(--border);z-index:200;overflow-y:auto;transition:right .35s cubic-bezier(.34,1.56,.64,1);padding:22px}
+#profilePanel.open{right:0}
+.pp-close{position:absolute;top:14px;right:14px;background:var(--s2);border:1px solid var(--border);border-radius:50%;width:30px;height:30px;color:var(--muted);cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.pp-av{width:76px;height:76px;border-radius:50%;font-size:2.6rem;background:var(--s2);border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:6px auto 10px}
+.pp-name{text-align:center;font-size:1.15rem;font-weight:900}
+.pp-lv{text-align:center;color:var(--a2);font-size:.8rem;margin-top:2px;font-weight:600}
+.pp-since{text-align:center;color:var(--muted);font-size:.72rem;margin-top:2px}
+.pp-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}
+.pps{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center}
+.pps-v{font-size:1.4rem;font-weight:900}
+.pps-l{font-size:.7rem;color:var(--muted);margin-top:2px}
+.pp-sec{margin-top:18px}
+.pp-sec h4{font-size:.78rem;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.ach{display:flex;align-items:center;gap:9px;padding:8px 10px;background:var(--s2);border-radius:var(--r);margin-bottom:7px;border:1px solid var(--border)}
+.ach.earned{border-color:var(--gold);background:rgba(245,158,11,.06)}
+.ach-icon{font-size:1.2rem}
+.ach-name{font-size:.83rem;font-weight:700}
+.ach-desc{font-size:.7rem;color:var(--muted)}
+.sw-btn{width:100%;margin-top:8px;padding:10px;border-radius:var(--r);background:var(--s2);color:var(--muted);border:1px solid var(--border);cursor:pointer;font-size:.83rem}
+.sw-btn:hover{border-color:var(--red);color:var(--red)}
+.del-btn{width:100%;margin-top:6px;padding:8px;border-radius:var(--r);background:transparent;color:var(--red);border:1px solid rgba(239,68,68,.3);cursor:pointer;font-size:.78rem}
+.del-btn:hover{background:rgba(239,68,68,.1)}
+
+/* ── ACTIVITY CHART ── */
+.act-chart{display:flex;align-items:flex-end;gap:4px;height:54px;margin:10px 0}
+.act-bar{flex:1;background:var(--accent);border-radius:3px 3px 0 0;opacity:.45;transition:opacity .2s,height .5s;min-height:3px}
+.act-bar.today{opacity:1;background:var(--a2)}
+.act-lbls{display:flex;gap:4px}
+.act-lbl{flex:1;text-align:center;font-size:.6rem;color:var(--muted)}
+
+/* ── PROGRESS TAB ── */
+.pg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.pg-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;text-align:center}
+.pg-v{font-size:1.9rem;font-weight:900}
+.pg-l{font-size:.78rem;color:var(--muted);margin-top:3px}
+.cat-bw{margin-bottom:12px}
+.cat-lbl{display:flex;justify-content:space-between;font-size:.81rem;margin-bottom:4px}
+.cat-track{height:9px;background:var(--s2);border-radius:99px;overflow:hidden}
+.cat-fill{height:100%;border-radius:99px;transition:width .7s cubic-bezier(.34,1.56,.64,1)}
+.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}
+.hm{aspect-ratio:1;border-radius:3px;background:var(--s2)}
+.hm.l1{background:rgba(99,102,241,.3)}
+.hm.l2{background:rgba(99,102,241,.55)}
+.hm.l3{background:rgba(99,102,241,.8)}
+.hm.l4{background:var(--accent)}
+
+/* ── SIMULATION ── */
+.sim-wrap{position:relative;background:var(--s2);border-radius:var(--r);padding:20px;overflow:hidden;min-height:200px}
+.sim-title{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.sim-road{position:relative;height:120px;background:linear-gradient(180deg,rgba(99,102,241,.05),rgba(99,102,241,.15));border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:14px}
+.sim-track{position:absolute;bottom:0;left:0;right:0;height:8px;background:var(--s2)}
+.sim-fill{position:absolute;bottom:0;left:0;height:8px;background:linear-gradient(90deg,var(--accent),var(--a2));border-radius:0 4px 4px 0;transition:width 1s cubic-bezier(.34,1.56,.64,1)}
+.sim-runner{position:absolute;bottom:8px;font-size:1.8rem;transition:left 1s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 0 8px rgba(99,102,241,.6))}
+.sim-star{position:absolute;font-size:1.1rem;animation:starPop .5s ease forwards}
+@keyframes starPop{0%{transform:scale(0);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.sim-flags{position:absolute;bottom:8px;right:0;font-size:1.4rem}
+.sim-stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sim-stat{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center}
+.sim-sv{font-size:1.2rem;font-weight:900}
+.sim-sl{font-size:.68rem;color:var(--muted);margin-top:2px}
+.sim-milestone{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.sm{padding:4px 10px;border-radius:99px;font-size:.72rem;font-weight:700;border:1.5px solid var(--border);color:var(--muted)}
+.sm.reached{border-color:var(--green);color:var(--green);background:rgba(16,185,129,.1)}
+
+/* ── SESSION HISTORY ── */
+.sh-list{max-height:200px;overflow-y:auto}
+.sh-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--s2);border-radius:8px;margin-bottom:6px;font-size:.82rem}
+.sh-date{color:var(--muted)}
+.sh-score{font-weight:700}
+.sh-xp{color:var(--gold);font-size:.75rem}
+
+/* ── LB TABLE ── */
+.lb-table{width:100%;border-collapse:collapse}
+.lb-table th{text-align:left;color:var(--muted);font-size:.76rem;padding:6px 9px;border-bottom:1px solid var(--border)}
+.lb-table td{padding:8px 9px;border-bottom:1px solid var(--border);font-size:.86rem}
+.lb-table tr:last-child td{border:none}
+
+/* ── MODAL ── */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:300;backdrop-filter:blur(4px)}
+.mo.show{display:flex}
+.mo-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:30px;max-width:400px;width:90%;text-align:center;animation:popIn .3s ease}
+.mo-box h3{font-size:1.35rem;font-weight:900;margin-bottom:6px}
+.mo-box p{color:var(--muted);margin-bottom:16px;line-height:1.6;font-size:.88rem}
+.mo-score{font-size:2.7rem;font-weight:900;color:var(--gold);margin:8px 0}
+.mo-dets{display:flex;gap:10px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
+.mo-stat{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:9px 16px}
+.mo-sv{font-size:1.1rem;font-weight:800}
+.mo-sl{font-size:.7rem;color:var(--muted)}
+.mo-btns{display:flex;gap:9px;justify-content:center}
+.mo-btn{padding:10px 20px;border-radius:99px;font-weight:800;border:none;cursor:pointer;font-size:.88rem}
+.mo-btn.pri{background:var(--accent);color:#fff}
+.mo-btn.sec{background:var(--s2);color:var(--text);border:1px solid var(--border)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:520px){
+  .opts{grid-template-columns:1fr}
+  .w-prompt{font-size:1.3rem}
+  .pg-grid{grid-template-columns:1fr 1fr}
+  .h-right .stat-pill:nth-child(n+3){display:none}
+  .ob-card{padding:26px 20px}
+}
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<!-- ══ ONBOARDING ══ -->
+<div id="onboarding">
+  <div class="ob-card">
+    <div class="ob-logo">Word<span>Right</span></div>
+    <div class="ob-sub">Build English spelling confidence — one word at a time ✨</div>
+
+    <div style="font-size:.82rem;color:var(--muted);margin-bottom:10px;text-align:left">Choose your avatar</div>
+    <div class="avatar-grid" id="avGrid">
+      <div class="av-opt sel" data-av="🦁" onclick="pickAv(this)">🦁</div>
+      <div class="av-opt" data-av="🦊" onclick="pickAv(this)">🦊</div>
+      <div class="av-opt" data-av="🐼" onclick="pickAv(this)">🐼</div>
+      <div class="av-opt" data-av="🦋" onclick="pickAv(this)">🦋</div>
+      <div class="av-opt" data-av="🦅" onclick="pickAv(this)">🦅</div>
+      <div class="av-opt" data-av="🐬" onclick="pickAv(this)">🐬</div>
+      <div class="av-opt" data-av="🧙" onclick="pickAv(this)">🧙</div>
+      <div class="av-opt" data-av="🚀" onclick="pickAv(this)">🚀</div>
+    </div>
+
+    <input class="ob-input" id="nameInp" type="text" placeholder="Enter your name..." maxlength="20">
+    <div class="ob-err" id="obErr">Please enter your name!</div>
+
+    <div style="font-size:.82rem;color:var(--muted);margin-bottom:8px;text-align:left">Starting level</div>
+    <div class="level-row">
+      <div class="lv-btn sel" onclick="pickLv(this,'beginner')">🌱 Beginner</div>
+      <div class="lv-btn" onclick="pickLv(this,'learner')">📘 Learner</div>
+      <div class="lv-btn" onclick="pickLv(this,'advanced')">🚀 Advanced</div>
+    </div>
+
+    <button class="start-btn" onclick="createProfile()">🎮 Start Learning →</button>
+
+    <div id="savedSection" class="saved-section" style="display:none">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:8px">― or continue as ―</div>
+      <div id="savedList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div id="toast"></div>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="h-left">
+    <div class="logo">Word<span>Right</span></div>
+    <div class="user-chip" onclick="togglePanel()">
+      <div class="u-av" id="hAv">🦁</div>
+      <div>
+        <div class="u-name" id="hName">Player</div>
+        <div class="u-lv" id="hLv">Lv 1 Beginner</div>
+      </div>
+    </div>
+  </div>
+  <div class="h-right">
+    <div class="stat-pill">🔥 <b id="hStreak">0</b></div>
+    <div class="stat-pill">⭐ <b id="hXP">0</b> XP</div>
+    <div class="stat-pill">✅ <b id="hMastered">0</b></div>
+    <button class="snd-btn" id="sndBtn" onclick="toggleSound()">🔊</button>
+  </div>
+</header>
+
+<div class="xp-strip">
+  <div class="xp-inner">
+    <div class="lv-badge" id="lvBadge">Lv 1</div>
+    <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    <div class="xp-lbl" id="xpLbl">0 / 100 XP</div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<main>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('quiz')">🎯 Quiz</button>
+    <button class="tab" onclick="switchTab('spelling')">✏️ Spelling</button>
+    <button class="tab" onclick="switchTab('library')">📚 Library</button>
+    <button class="tab" onclick="switchTab('progress')">📊 Progress</button>
+  </div>
+
+  <!-- QUIZ TAB -->
+  <div id="tab-quiz">
+    <div class="streak-row">
+      <div class="sk-icon">🔥</div>
+      <div class="sk-txt">
+        <div style="font-weight:700;font-size:.92rem">Current Streak</div>
+        <div style="font-size:.74rem;color:var(--muted)">Bonus XP after 3 in a row!</div>
+      </div>
+      <div class="sk-ct" id="skCt">0</div>
+    </div>
+    <div class="sec-head">
+      <h2>Choose Correct Spelling <span class="badge bd-d" id="quizBadge">Daily</span></h2>
+      <p>Pick the correctly spelled word. Use the hint pattern as a guide.</p>
+    </div>
+    <div class="card">
+      <div class="pb-wrap">
+        <div class="pb-row"><span id="qNum">Q 1/10</span><span id="qScore">Score: 0</span></div>
+        <div class="pb"><div class="pb-fill" id="qPB" style="width:0%"></div></div>
+      </div>
+      <div class="w-def" id="wDef">Loading...</div>
+      <div class="w-prompt" id="wPrompt">—</div>
+      <div class="opts" id="optsGrid"></div>
+      <div class="fb" id="qFB"></div>
+      <button class="nxt-btn" id="qNext" onclick="nextQ()">Next Word →</button>
+    </div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <select id="diffSel" onchange="startQuiz()" style="padding:8px 13px;border-radius:8px;background:var(--s2);color:var(--text);border:1px solid var(--border);font-size:.83rem;flex:1">
+        <option value="daily">🌟 Daily Words</option>
+        <option value="important">💡 Important Words</option>
+        <option value="improve">🚀 Improve Daily</option>
+      </select>
+      <button onclick="startQuiz()" style="padding:8px 18px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-weight:800;cursor:pointer;flex:1">New Round</button>
+    </div>
+  </div>
+
+  <!-- SPELLING TAB -->
+  <div id="tab-spelling" style="display:none">
+    <div class="sec-head"><h2>✏️ Spelling Challenge</h2><p>Read the definition and type the correct spelling.</p></div>
+    <div class="card">
+      <div class="pb-wrap">
+        <div class="pb-row"><span id="spNum">Round 1/10</span><span id="spScore">Score: 0</span></div>
+        <div class="pb"><div class="pb-fill" id="spPB" style="width:0%"></div></div>
+      </div>
+      <div id="spDef" style="font-size:.92rem;color:var(--text);margin-bottom:6px;text-align:center;font-weight:600;line-height:1.5"></div>
+      <div class="w-def" style="margin-bottom:14px">Hint: <span id="spHint" style="color:var(--gold);font-weight:700"></span></div>
+      <input class="sp-inp" id="spInp" type="text" placeholder="Type the word here..." autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')checkSp()">
+      <button class="chk-btn" onclick="checkSp()">Check Spelling ✓</button>
+      <div class="fb" id="spFB"></div>
+      <button class="nxt-btn" id="spNext" onclick="nextSp()">Next Word →</button>
+    </div>
+  </div>
+
+  <!-- LIBRARY TAB -->
+  <div id="tab-library" style="display:none">
+    <div class="sec-head"><h2>📚 Word Library</h2><p>Browse all words. <span style="color:var(--green)">Green = mastered</span>. Click any word to practice it.</p></div>
+    <div style="display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap">
+      <select id="libFilter" onchange="renderLib()" style="padding:8px 13px;border-radius:8px;background:var(--s2);color:var(--text);border:1px solid var(--border);font-size:.83rem;flex:1">
+        <option value="all">All Categories</option>
+        <option value="daily">Daily Words</option>
+        <option value="important">Important Words</option>
+        <option value="improve">Improve Daily</option>
+      </select>
+      <input id="libSearch" type="text" placeholder="🔍 Search..." oninput="renderLib()" style="padding:8px 13px;border-radius:8px;background:var(--s2);color:var(--text);border:1px solid var(--border);font-size:.83rem;flex:2;outline:none">
+    </div>
+    <div class="wgrid" id="libGrid"></div>
+  </div>
+
+  <!-- PROGRESS TAB -->
+  <div id="tab-progress" style="display:none">
+    <div class="sec-head"><h2>📊 Your Progress</h2><p>Complete overview of your learning journey.</p></div>
+
+    <div class="pg-grid">
+      <div class="pg-card"><div class="pg-v" id="pgM" style="color:var(--green)">0</div><div class="pg-l">Words Mastered</div></div>
+      <div class="pg-card"><div class="pg-v" id="pgXP" style="color:var(--gold)">0</div><div class="pg-l">Total XP</div></div>
+      <div class="pg-card"><div class="pg-v" id="pgAcc" style="color:var(--accent)">—</div><div class="pg-l">Accuracy</div></div>
+      <div class="pg-card"><div class="pg-v" id="pgBS" style="color:var(--a2)">0</div><div class="pg-l">Best Streak</div></div>
+    </div>
+
+    <!-- SIMULATION -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="sec-head" style="margin-bottom:0"><h2>🏃 Learning Simulation</h2><p>Your progress visualized as a learning journey</p></div>
+      <div class="sim-wrap" style="margin-top:14px">
+        <div class="sim-title">WORD MASTERY ROAD</div>
+        <div class="sim-road" id="simRoad">
+          <div class="sim-runner" id="simRunner" style="left:0;bottom:10px">🏃</div>
+          <div class="sim-flags">🏁</div>
+          <div class="sim-track"><div class="sim-fill" id="simFill" style="width:0%"></div></div>
+        </div>
+        <div class="sim-stats-row">
+          <div class="sim-stat"><div class="sim-sv" id="simWords" style="color:var(--green)">0</div><div class="sim-sl">Words Done</div></div>
+          <div class="sim-stat"><div class="sim-sv" id="simPct" style="color:var(--gold)">0%</div><div class="sim-sl">Goal Progress</div></div>
+          <div class="sim-stat"><div class="sim-sv" id="simDays" style="color:var(--a2)">0</div><div class="sim-sl">Days Active</div></div>
+        </div>
+        <div class="sim-milestone" id="simMiles"></div>
+      </div>
+    </div>
+
+    <!-- CATEGORY BARS -->
+    <div class="card" style="margin-bottom:16px">
+      <h3 style="font-size:.95rem;margin-bottom:14px">📈 Category Progress</h3>
+      <div id="catBars"></div>
+      <div style="margin-top:16px">
+        <div style="font-size:.78rem;color:var(--muted);margin-bottom:8px">28-DAY ACTIVITY</div>
+        <div class="heatmap" id="heatmap"></div>
+      </div>
+    </div>
+
+    <!-- SESSION HISTORY -->
+    <div class="card" style="margin-bottom:16px">
+      <h3 style="font-size:.95rem;margin-bottom:12px">🕓 Session History</h3>
+      <div class="sh-list" id="shList"></div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="card">
+      <h3 style="font-size:.95rem;margin-bottom:12px">🏆 Leaderboard</h3>
+      <table class="lb-table">
+        <thead><tr><th>#</th><th>Player</th><th>XP</th><th>Mastered</th><th>Accuracy</th></tr></thead>
+        <tbody id="lbBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- ══ PROFILE PANEL ══ -->
+<div id="profilePanel">
+  <button class="pp-close" onclick="togglePanel()">✕</button>
+  <div class="pp-av" id="ppAv">🦁</div>
+  <div class="pp-name" id="ppName">Player</div>
+  <div class="pp-lv" id="ppLv">Level 1 · Beginner</div>
+  <div class="pp-since" id="ppSince">Joined today</div>
+
+  <div class="pp-stats">
+    <div class="pps"><div class="pps-v" id="ppXP" style="color:var(--gold)">0</div><div class="pps-l">Total XP</div></div>
+    <div class="pps"><div class="pps-v" id="ppMastered" style="color:var(--green)">0</div><div class="pps-l">Mastered</div></div>
+    <div class="pps"><div class="pps-v" id="ppStreak" style="color:var(--red)">0</div><div class="pps-l">Best Streak</div></div>
+    <div class="pps"><div class="pps-v" id="ppAcc" style="color:var(--accent)">—</div><div class="pps-l">Accuracy</div></div>
+  </div>
+
+  <div class="pp-sec">
+    <h4>7-Day Activity</h4>
+    <div class="act-chart" id="actChart"></div>
+    <div class="act-lbls" id="actLbls"></div>
+  </div>
+
+  <div class="pp-sec">
+    <h4>Achievements</h4>
+    <div id="achList"></div>
+  </div>
+
+  <div class="pp-sec">
+    <button class="sw-btn" onclick="switchUser()">↩ Switch / New Profile</button>
+    <button class="del-btn" onclick="deleteProfile()">🗑 Delete This Profile</button>
+  </div>
+</div>
+
+<!-- ══ ROUND COMPLETE MODAL ══ -->
+<div class="mo" id="roundModal">
+  <div class="mo-box">
+    <div id="moEmoji" style="font-size:2.7rem;margin-bottom:5px">🎉</div>
+    <h3 id="moTitle">Round Complete!</h3>
+    <div class="mo-score" id="moScore">8/10</div>
+    <div class="mo-dets">
+      <div class="mo-stat"><div class="mo-sv" id="moXP" style="color:var(--gold)">+80</div><div class="mo-sl">XP Earned</div></div>
+      <div class="mo-stat"><div class="mo-sv" id="moStreak" style="color:var(--red)">🔥0</div><div class="mo-sl">Streak</div></div>
+      <div class="mo-stat"><div class="mo-sv" id="moAcc" style="color:var(--green)">80%</div><div class="mo-sl">Accuracy</div></div>
+    </div>
+    <p id="moMsg">Great job building spelling habits!</p>
+    <div class="mo-btns">
+      <button class="mo-btn pri" onclick="closeModal();startQuiz()">Play Again</button>
+      <button class="mo-btn sec" onclick="closeModal();switchTab('progress')">View Progress</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ACHIEVEMENT MODAL ══ -->
+<div class="mo" id="achModal">
+  <div class="mo-box">
+    <div id="achMoIcon" style="font-size:3.5rem;margin-bottom:6px">🏆</div>
+    <h3>Achievement Unlocked!</h3>
+    <div id="achMoName" style="font-size:1.1rem;font-weight:700;color:var(--gold);margin:6px 0"></div>
+    <p id="achMoDesc"></p>
+    <div class="mo-btns"><button class="mo-btn pri" onclick="document.getElementById('achModal').classList.remove('show')">Awesome! 🎉</button></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// SOUND ENGINE (Web Audio API)
+// ════════════════════════════════════════════
+let audioCtx = null, soundOn = true;
+
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, type, duration, vol=0.3, delay=0) {
+  if (!soundOn) return;
+  try {
+    const ac = getAudio();
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.type = type; osc.frequency.setValueAtTime(freq, ac.currentTime + delay);
+    gain.gain.setValueAtTime(vol, ac.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + delay + duration);
+    osc.start(ac.currentTime + delay);
+    osc.stop(ac.currentTime + delay + duration);
+  } catch(e){}
+}
+
+function soundCorrect() {
+  playTone(523, 'sine', 0.12, 0.25);
+  playTone(659, 'sine', 0.12, 0.25, 0.12);
+  playTone(784, 'sine', 0.18, 0.3, 0.24);
+}
+function soundWrong() {
+  playTone(200, 'sawtooth', 0.08, 0.25);
+  playTone(180, 'sawtooth', 0.12, 0.2, 0.09);
+}
+function soundClick() {
+  playTone(880, 'sine', 0.05, 0.1);
+}
+function soundLevelUp() {
+  [523,659,784,1047].forEach((f,i) => playTone(f,'sine',0.2,0.3,i*0.1));
+}
+function soundStreak() {
+  playTone(660,'triangle',0.08,0.2);
+  playTone(880,'triangle',0.1,0.25,0.1);
+  playTone(1100,'triangle',0.12,0.3,0.2);
+}
+function soundAchievement() {
+  [392,494,587,784,1047].forEach((f,i) => playTone(f,'sine',0.25,0.35,i*0.08));
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('sndBtn').textContent = soundOn ? '🔊' : '🔇';
+  showToast(soundOn ? '🔊 Sound On' : '🔇 Sound Off');
+}
+
+// ════════════════════════════════════════════
+// WORD DATABASE
+// ════════════════════════════════════════════
+const WORDS = {
+  improve:[
+    {w:"achieve",def:"To successfully reach a goal",hint:"a_h_e_e",type:"verb"},
+    {w:"believe",def:"To accept something as true",hint:"b_l_e_e",type:"verb"},
+    {w:"receive",def:"To get or be given something",hint:"r_c_i_e",type:"verb"},
+    {w:"necessary",def:"Required or essential",hint:"n_c_s_a_y",type:"adjective"},
+    {w:"separate",def:"To divide apart from each other",hint:"s_p_r_t_",type:"verb"},
+    {w:"definitely",def:"Without any doubt; certainly",hint:"d_f_n_t_l_",type:"adverb"},
+    {w:"embarrass",def:"To make someone feel awkward",hint:"e_b_r_a_s",type:"verb"},
+    {w:"recommend",def:"To suggest something as good",hint:"r_c_m_e_d",type:"verb"},
+    {w:"occurrence",def:"An event or incident that happens",hint:"o_c_r_e_c_",type:"noun"},
+    {w:"privilege",def:"A special right or advantage",hint:"p_i_i_e_e",type:"noun"},
+    {w:"conscience",def:"The inner sense of right and wrong",hint:"c_n_c_e_c_",type:"noun"},
+    {w:"apparently",def:"Based on appearances; seemingly",hint:"a_p_r_n_l_",type:"adverb"},
+    {w:"beginning",def:"The point when something starts",hint:"b_g_n_i_g",type:"noun"},
+    {w:"business",def:"A commercial organization",hint:"b_s_n_s_",type:"noun"},
+    {w:"calendar",def:"A chart showing days and months",hint:"c_l_n_a_",type:"noun"},
+    {w:"colleague",def:"A person you work with",hint:"c_l_e_g_e",type:"noun"},
+    {w:"committed",def:"Dedicated to a cause",hint:"c_m_i_t_d",type:"adjective"},
+    {w:"conscious",def:"Aware of your surroundings",hint:"c_n_c_o_s",type:"adjective"},
+    {w:"curiosity",def:"A strong desire to learn",hint:"c_r_o_i_y",type:"noun"},
+    {w:"discipline",def:"Training to enforce correct behavior",hint:"d_s_i_l_n_",type:"noun"},
+    {w:"efficiently",def:"Achieving results without waste",hint:"e_f_c_e_t_y",type:"adverb"},
+    {w:"enthusiastic",def:"Having intense eager enjoyment",hint:"e_t_u_i_s_c",type:"adjective"},
+    {w:"essential",def:"Absolutely necessary",hint:"e_s_n_i_l",type:"adjective"},
+    {w:"exaggerate",def:"To make something seem more extreme",hint:"e_a_g_r_t_",type:"verb"},
+    {w:"experience",def:"Practical knowledge gained from doing",hint:"e_p_r_e_c_",type:"noun"},
+    {w:"familiar",def:"Well known from association",hint:"f_m_l_a_",type:"adjective"},
+    {w:"fortunate",def:"Bringing good fortune; lucky",hint:"f_r_u_a_e",type:"adjective"},
+    {w:"frequently",def:"Often; at short intervals",hint:"f_e_u_n_l_",type:"adverb"},
+    {w:"government",def:"The group that controls a country",hint:"g_v_r_m_n_",type:"noun"},
+    {w:"grateful",def:"Feeling thankful and appreciative",hint:"g_a_e_u_",type:"adjective"},
+    {w:"guarantee",def:"A formal promise or assurance",hint:"g_a_a_t_e",type:"noun"},
+    {w:"immediately",def:"At once; without delay",hint:"i_m_d_a_e_y",type:"adverb"},
+    {w:"independent",def:"Free from outside control",hint:"i_d_p_n_e_t",type:"adjective"},
+    {w:"influence",def:"Power to change or affect something",hint:"i_f_u_n_e",type:"noun"},
+    {w:"knowledge",def:"Facts acquired through experience",hint:"k_o_l_d_e",type:"noun"},
+    {w:"leadership",def:"The action of leading people",hint:"l_a_e_s_i_",type:"noun"},
+    {w:"maintenance",def:"Preserving something in good condition",hint:"m_i_t_n_n_e",type:"noun"},
+    {w:"motivation",def:"The reason for acting in a way",hint:"m_t_v_t_o_",type:"noun"},
+    {w:"perseverance",def:"Continued effort despite difficulty",hint:"p_r_e_e_a_c_",type:"noun"},
+    {w:"professional",def:"Relating to a skilled profession",hint:"p_o_e_s_o_a_",type:"adjective"},
+    {w:"pronunciation",def:"The way a word is spoken",hint:"p_o_u_c_a_i_n",type:"noun"},
+    {w:"responsibility",def:"Being accountable for something",hint:"r_s_o_s_b_l_t_",type:"noun"},
+    {w:"rhythm",def:"A repeated pattern of sound",hint:"r_y_h_",type:"noun"},
+    {w:"significance",def:"The quality of being important",hint:"s_g_i_i_a_c_",type:"noun"},
+    {w:"sophisticated",def:"Having worldly refinement",hint:"s_p_i_t_c_t_d",type:"adjective"},
+    {w:"strategy",def:"A plan of action to achieve a goal",hint:"s_r_t_g_",type:"noun"},
+    {w:"strength",def:"Quality of being physically strong",hint:"s_r_n_t_",type:"noun"},
+    {w:"sufficient",def:"Enough; adequate for the purpose",hint:"s_f_i_i_n_",type:"adjective"},
+    {w:"thorough",def:"Complete with attention to detail",hint:"t_o_o_g_",type:"adjective"},
+    {w:"unfortunately",def:"Used to express regret",hint:"u_f_r_u_a_e_y",type:"adverb"},
+    {w:"vocabulary",def:"All the words known by a person",hint:"v_c_b_l_r_",type:"noun"},
+    {w:"wonderful",def:"Inspiring delight or admiration",hint:"w_n_e_f_l",type:"adjective"},
+  ],
+  important:[
+    {w:"about",def:"On the subject of; concerning",hint:"a_o_t",type:"preposition"},
+    {w:"action",def:"The process of doing something",hint:"a_t_o_",type:"noun"},
+    {w:"actually",def:"In truth or in fact; really",hint:"a_t_a_l_",type:"adverb"},
+    {w:"address",def:"The place where a person lives",hint:"a_d_e_s",type:"noun"},
+    {w:"already",def:"Before or by this time",hint:"a_r_a_y",type:"adverb"},
+    {w:"always",def:"At all times; on every occasion",hint:"a_w_y_",type:"adverb"},
+    {w:"answer",def:"A response to a question",hint:"a_s_e_",type:"noun"},
+    {w:"appear",def:"To come into sight; to seem",hint:"a_p_a_",type:"verb"},
+    {w:"arrive",def:"To reach a destination",hint:"a_r_v_",type:"verb"},
+    {w:"attention",def:"The act of focusing on something",hint:"a_t_n_i_n",type:"noun"},
+    {w:"available",def:"Able to be used or obtained",hint:"a_a_l_b_e",type:"adjective"},
+    {w:"become",def:"To grow or change into something",hint:"b_c_m_",type:"verb"},
+    {w:"before",def:"Earlier than; in front of",hint:"b_f_r_",type:"preposition"},
+    {w:"between",def:"In the space separating two things",hint:"b_t_e_n",type:"preposition"},
+    {w:"building",def:"A structure with walls and a roof",hint:"b_i_d_n_",type:"noun"},
+    {w:"careful",def:"Giving attention to avoid mistakes",hint:"c_r_f_l",type:"adjective"},
+    {w:"certain",def:"Known for sure; without doubt",hint:"c_r_a_n",type:"adjective"},
+    {w:"change",def:"To make or become different",hint:"c_a_g_",type:"verb"},
+    {w:"choice",def:"An act of choosing between options",hint:"c_o_c_",type:"noun"},
+    {w:"clearly",def:"In a clear manner; obviously",hint:"c_e_r_y",type:"adverb"},
+    {w:"clothes",def:"Items worn on the body",hint:"c_o_h_s",type:"noun"},
+    {w:"comfortable",def:"Giving physical ease and relaxation",hint:"c_m_o_t_b_e",type:"adjective"},
+    {w:"complete",def:"Having all necessary parts; finished",hint:"c_m_l_t_",type:"adjective"},
+    {w:"condition",def:"The state of something's quality",hint:"c_n_i_i_n",type:"noun"},
+    {w:"continue",def:"To carry on without stopping",hint:"c_n_i_u_",type:"verb"},
+    {w:"correct",def:"Free from error; accurate",hint:"c_r_e_t",type:"adjective"},
+    {w:"country",def:"A nation with its own government",hint:"c_u_t_y",type:"noun"},
+    {w:"create",def:"To bring something into existence",hint:"c_e_t_",type:"verb"},
+    {w:"customer",def:"A person who buys goods or services",hint:"c_s_o_e_",type:"noun"},
+    {w:"daughter",def:"A female child",hint:"d_u_h_e_",type:"noun"},
+    {w:"describe",def:"To give a detailed account",hint:"d_s_r_b_",type:"verb"},
+    {w:"develop",def:"To grow gradually",hint:"d_v_l_p",type:"verb"},
+    {w:"different",def:"Not the same as another",hint:"d_f_e_e_t",type:"adjective"},
+    {w:"difficult",def:"Not easy; requiring effort",hint:"d_f_i_u_t",type:"adjective"},
+    {w:"direction",def:"The course along which something moves",hint:"d_r_c_i_n",type:"noun"},
+    {w:"distance",def:"The length between two points",hint:"d_s_a_c_",type:"noun"},
+    {w:"during",def:"Throughout the course of",hint:"d_r_n_",type:"preposition"},
+    {w:"easily",def:"Without difficulty or effort",hint:"e_s_l_",type:"adverb"},
+    {w:"effort",def:"A vigorous attempt",hint:"e_f_r_",type:"noun"},
+    {w:"enough",def:"As much as required",hint:"e_o_g_",type:"determiner"},
+    {w:"evening",def:"The period from afternoon to night",hint:"e_e_i_g",type:"noun"},
+    {w:"exercise",def:"Physical activity to improve health",hint:"e_e_c_s_",type:"noun"},
+    {w:"explain",def:"To make something clear",hint:"e_p_a_n",type:"verb"},
+    {w:"family",def:"A group of related people",hint:"f_m_l_",type:"noun"},
+    {w:"feeling",def:"An emotional state or reaction",hint:"f_e_i_g",type:"noun"},
+    {w:"finally",def:"After a long time; at last",hint:"f_n_l_y",type:"adverb"},
+    {w:"follow",def:"To come after or behind",hint:"f_l_o_",type:"verb"},
+    {w:"forward",def:"Toward the front; onward",hint:"f_r_a_d",type:"adverb"},
+    {w:"friend",def:"A person one knows and likes",hint:"f_i_n_",type:"noun"},
+    {w:"future",def:"The time yet to come",hint:"f_t_r_",type:"noun"},
+    {w:"general",def:"Affecting all or most people",hint:"g_n_r_l",type:"adjective"},
+    {w:"health",def:"The state of being free from illness",hint:"h_a_t_",type:"noun"},
+    {w:"history",def:"The study of past events",hint:"h_s_o_y",type:"noun"},
+    {w:"hospital",def:"A place for medical care",hint:"h_s_i_a_",type:"noun"},
+    {w:"however",def:"Used to introduce a contrast",hint:"h_w_v_r",type:"adverb"},
+    {w:"important",def:"Of great significance or value",hint:"i_p_r_a_t",type:"adjective"},
+    {w:"improve",def:"To make or become better",hint:"i_p_o_e",type:"verb"},
+    {w:"include",def:"To contain as part of a whole",hint:"i_c_u_e",type:"verb"},
+    {w:"increase",def:"To become larger in amount",hint:"i_c_e_s_",type:"verb"},
+    {w:"interest",def:"A desire to know more",hint:"i_t_r_s_",type:"noun"},
+    {w:"journey",def:"Traveling from one place to another",hint:"j_u_n_y",type:"noun"},
+    {w:"language",def:"A system of communication",hint:"l_n_u_g_",type:"noun"},
+    {w:"measure",def:"To determine the size of something",hint:"m_a_u_e",type:"verb"},
+    {w:"message",def:"A verbal or written communication",hint:"m_s_a_e",type:"noun"},
+    {w:"minute",def:"A period of sixty seconds",hint:"m_n_t_",type:"noun"},
+    {w:"modern",def:"Relating to the present or recent times",hint:"m_d_r_",type:"adjective"},
+    {w:"moment",def:"A very brief period of time",hint:"m_m_n_",type:"noun"},
+    {w:"natural",def:"Existing in or caused by nature",hint:"n_t_r_l",type:"adjective"},
+    {w:"negative",def:"Expressing denial or refusal",hint:"n_g_t_v_",type:"adjective"},
+    {w:"nervous",def:"Easily agitated or alarmed",hint:"n_r_o_s",type:"adjective"},
+    {w:"nothing",def:"Not anything; no thing",hint:"n_t_i_g",type:"pronoun"},
+    {w:"opinion",def:"A view or judgment about something",hint:"o_i_i_n",type:"noun"},
+    {w:"opportunity",def:"A favorable set of circumstances",hint:"o_p_r_u_i_y",type:"noun"},
+    {w:"patient",def:"Able to wait calmly",hint:"p_t_e_t",type:"noun"},
+    {w:"perfect",def:"Having all required qualities",hint:"p_r_e_t",type:"adjective"},
+    {w:"popular",def:"Liked or admired by many people",hint:"p_p_l_r",type:"adjective"},
+    {w:"positive",def:"Constructive or optimistic",hint:"p_s_t_v_",type:"adjective"},
+    {w:"practice",def:"Repeated exercise to improve skill",hint:"p_a_t_c_",type:"noun"},
+    {w:"prepare",def:"To make ready for use",hint:"p_e_a_e",type:"verb"},
+    {w:"pressure",def:"Continuous force on a surface",hint:"p_e_s_r_",type:"noun"},
+    {w:"previous",def:"Existing before in time or order",hint:"p_e_i_u_",type:"adjective"},
+    {w:"process",def:"A series of actions to achieve a result",hint:"p_o_e_s",type:"noun"},
+    {w:"progress",def:"Forward or onward movement",hint:"p_o_r_s_",type:"noun"},
+    {w:"purpose",def:"The reason for which something exists",hint:"p_r_o_e",type:"noun"},
+    {w:"quality",def:"The standard of something measured",hint:"q_a_i_y",type:"noun"},
+    {w:"question",def:"A sentence asking for information",hint:"q_e_t_o_",type:"noun"},
+    {w:"realize",def:"To become fully aware of something",hint:"r_a_i_e",type:"verb"},
+    {w:"regular",def:"Done or occurring at fixed intervals",hint:"r_g_l_r",type:"adjective"},
+    {w:"respect",def:"Regard for the feelings of others",hint:"r_s_e_t",type:"noun"},
+    {w:"result",def:"A consequence or outcome",hint:"r_s_l_",type:"noun"},
+    {w:"serious",def:"Demanding careful consideration",hint:"s_r_o_s",type:"adjective"},
+    {w:"service",def:"The action of helping others",hint:"s_r_i_e",type:"noun"},
+    {w:"several",def:"More than two but not very many",hint:"s_v_r_l",type:"determiner"},
+    {w:"similar",def:"Resembling without being identical",hint:"s_m_l_r",type:"adjective"},
+    {w:"situation",def:"A set of circumstances",hint:"s_t_a_i_n",type:"noun"},
+    {w:"society",def:"People living in an organized community",hint:"s_c_e_y",type:"noun"},
+    {w:"solution",def:"A means of solving a problem",hint:"s_l_t_o_",type:"noun"},
+    {w:"subject",def:"A person or thing being discussed",hint:"s_b_e_t",type:"noun"},
+    {w:"support",def:"To give assistance or help",hint:"s_p_o_t",type:"verb"},
+    {w:"surprise",def:"An unexpected event or gift",hint:"s_r_r_s_",type:"noun"},
+    {w:"system",def:"A set of things working together",hint:"s_s_e_",type:"noun"},
+    {w:"through",def:"Moving in one side and out the other",hint:"t_r_u_h",type:"preposition"},
+    {w:"together",def:"With each other; in company",hint:"t_g_t_e_",type:"adverb"},
+    {w:"trouble",def:"A problem or difficulty",hint:"t_o_b_e",type:"noun"},
+    {w:"usually",def:"Under normal conditions; typically",hint:"u_u_l_y",type:"adverb"},
+    {w:"various",def:"More than one; different sorts of",hint:"v_r_o_s",type:"adjective"},
+    {w:"whether",def:"Expressing doubt or choice",hint:"w_e_h_r",type:"conjunction"},
+    {w:"without",def:"In the absence of; not having",hint:"w_t_o_t",type:"preposition"},
+  ],
+  daily:[
+    {w:"apple",def:"A round fruit that is red or green",hint:"a_p_e",type:"noun"},
+    {w:"bread",def:"A baked food made from flour and water",hint:"b_e_d",type:"noun"},
+    {w:"chair",def:"A separate seat for one person",hint:"c_a_r",type:"noun"},
+    {w:"clean",def:"Free from dirt or pollution",hint:"c_e_n",type:"adjective"},
+    {w:"clock",def:"An instrument for measuring time",hint:"c_o_k",type:"noun"},
+    {w:"cloud",def:"A visible mass of water droplets in sky",hint:"c_o_d",type:"noun"},
+    {w:"coffee",def:"A hot drink made from roasted beans",hint:"c_f_e_",type:"noun"},
+    {w:"corner",def:"A place where two sides meet",hint:"c_r_e_",type:"noun"},
+    {w:"count",def:"To determine the total number",hint:"c_u_t",type:"verb"},
+    {w:"couple",def:"Two people or things together",hint:"c_u_l_",type:"noun"},
+    {w:"dance",def:"To move rhythmically to music",hint:"d_n_e",type:"verb"},
+    {w:"dark",def:"Lacking light; the opposite of bright",hint:"d_r_",type:"adjective"},
+    {w:"drink",def:"To take a liquid into the mouth",hint:"d_i_k",type:"verb"},
+    {w:"drive",def:"To operate a vehicle",hint:"d_i_e",type:"verb"},
+    {w:"early",def:"Before the usual time",hint:"e_r_y",type:"adjective"},
+    {w:"earth",def:"The planet on which we live",hint:"e_r_h",type:"noun"},
+    {w:"email",def:"Electronic messages sent via internet",hint:"e_a_l",type:"noun"},
+    {w:"empty",def:"Containing nothing; not filled",hint:"e_p_y",type:"adjective"},
+    {w:"enter",def:"To come or go into a place",hint:"e_t_r",type:"verb"},
+    {w:"every",def:"Each one of a group",hint:"e_e_y",type:"determiner"},
+    {w:"extra",def:"More than what is usual or necessary",hint:"e_t_a",type:"adjective"},
+    {w:"face",def:"The front part of the head",hint:"f_c_",type:"noun"},
+    {w:"fall",def:"To drop down due to gravity",hint:"f_l_",type:"verb"},
+    {w:"fast",def:"Moving quickly; at high speed",hint:"f_s_",type:"adjective"},
+    {w:"field",def:"An open area of land",hint:"f_e_d",type:"noun"},
+    {w:"floor",def:"The lower surface of a room",hint:"f_o_r",type:"noun"},
+    {w:"flower",def:"The colorful part of a plant",hint:"f_o_e_",type:"noun"},
+    {w:"food",def:"Substances eaten for nutrition",hint:"f_o_",type:"noun"},
+    {w:"forest",def:"A large area covered with trees",hint:"f_r_s_",type:"noun"},
+    {w:"fresh",def:"Newly made; not stale",hint:"f_e_h",type:"adjective"},
+    {w:"fruit",def:"The sweet product of a plant or tree",hint:"f_u_t",type:"noun"},
+    {w:"funny",def:"Causing laughter or amusement",hint:"f_n_y",type:"adjective"},
+    {w:"game",def:"An activity for fun with rules",hint:"g_m_",type:"noun"},
+    {w:"garden",def:"A piece of land for growing plants",hint:"g_r_e_",type:"noun"},
+    {w:"glass",def:"A hard transparent material",hint:"g_a_s",type:"noun"},
+    {w:"green",def:"The colour of grass and leaves",hint:"g_e_n",type:"adjective"},
+    {w:"group",def:"A number of people or things together",hint:"g_o_p",type:"noun"},
+    {w:"grow",def:"To increase in size over time",hint:"g_o_",type:"verb"},
+    {w:"habit",def:"A regular practice or routine",hint:"h_b_t",type:"noun"},
+    {w:"happy",def:"Feeling or showing pleasure",hint:"h_p_y",type:"adjective"},
+    {w:"hard",def:"Solid and firm; not soft",hint:"h_r_",type:"adjective"},
+    {w:"heart",def:"The organ that pumps blood",hint:"h_a_t",type:"noun"},
+    {w:"heavy",def:"Of great weight; not light",hint:"h_a_y",type:"adjective"},
+    {w:"hello",def:"A greeting used when meeting someone",hint:"h_l_o",type:"interjection"},
+    {w:"home",def:"The place where you live",hint:"h_m_",type:"noun"},
+    {w:"honest",def:"Free of deceit; truthful",hint:"h_n_s_",type:"adjective"},
+    {w:"hope",def:"A feeling that something desired will happen",hint:"h_p_",type:"noun"},
+    {w:"hour",def:"A period of sixty minutes",hint:"h_u_",type:"noun"},
+    {w:"house",def:"A building for people to live in",hint:"h_u_e",type:"noun"},
+    {w:"hungry",def:"Having a desire or need for food",hint:"h_n_r_",type:"adjective"},
+    {w:"idea",def:"A thought or suggestion",hint:"i_e_",type:"noun"},
+    {w:"image",def:"A visual representation of something",hint:"i_a_e",type:"noun"},
+    {w:"information",def:"Facts or details about a subject",hint:"i_f_r_a_i_n",type:"noun"},
+    {w:"inside",def:"Within the interior of something",hint:"i_s_d_",type:"preposition"},
+    {w:"invite",def:"To ask someone to come to a place",hint:"i_v_t_",type:"verb"},
+    {w:"jacket",def:"A short coat",hint:"j_c_e_",type:"noun"},
+    {w:"joyful",def:"Feeling or causing great happiness",hint:"j_y_u_",type:"adjective"},
+    {w:"juice",def:"A liquid obtained from fruits or vegetables",hint:"j_i_e",type:"noun"},
+    {w:"jump",def:"To push yourself off the ground",hint:"j_m_",type:"verb"},
+    {w:"keep",def:"To have and not give away",hint:"k_e_",type:"verb"},
+    {w:"kind",def:"Having a gentle and caring nature",hint:"k_n_",type:"adjective"},
+    {w:"kitchen",def:"The room where food is prepared",hint:"k_t_h_n",type:"noun"},
+    {w:"laugh",def:"To express amusement with sound",hint:"l_u_h",type:"verb"},
+    {w:"learn",def:"To gain knowledge or skill",hint:"l_a_n",type:"verb"},
+    {w:"leave",def:"To go away from a place",hint:"l_a_e",type:"verb"},
+    {w:"letter",def:"A written message sent to someone",hint:"l_t_e_",type:"noun"},
+    {w:"light",def:"Electromagnetic radiation visible to the eye",hint:"l_g_t",type:"noun"},
+    {w:"listen",def:"To pay attention to a sound",hint:"l_s_e_",type:"verb"},
+    {w:"little",def:"Small in size or amount",hint:"l_t_l_",type:"adjective"},
+    {w:"local",def:"Belonging to a particular area",hint:"l_c_l",type:"adjective"},
+    {w:"lunch",def:"A meal eaten in the middle of the day",hint:"l_n_h",type:"noun"},
+    {w:"money",def:"Currency used to buy things",hint:"m_n_y",type:"noun"},
+    {w:"month",def:"One of twelve divisions of a year",hint:"m_n_h",type:"noun"},
+    {w:"morning",def:"The early part of the day",hint:"m_r_i_g",type:"noun"},
+    {w:"mother",def:"A female parent",hint:"m_t_e_",type:"noun"},
+    {w:"music",def:"Vocal or instrumental sounds in harmony",hint:"m_s_c",type:"noun"},
+    {w:"name",def:"A word by which someone is known",hint:"n_m_",type:"noun"},
+    {w:"nature",def:"The natural world; plants and animals",hint:"n_t_r_",type:"noun"},
+    {w:"never",def:"At no time; not ever",hint:"n_v_r",type:"adverb"},
+    {w:"night",def:"The dark period between sunset and sunrise",hint:"n_g_t",type:"noun"},
+    {w:"noise",def:"Unwanted or unpleasant sound",hint:"n_i_e",type:"noun"},
+    {w:"normal",def:"Conforming to a standard; typical",hint:"n_r_a_",type:"adjective"},
+    {w:"notice",def:"To become aware of something",hint:"n_t_c_",type:"verb"},
+    {w:"number",def:"A quantity or value",hint:"n_m_e_",type:"noun"},
+    {w:"office",def:"A room or building for work",hint:"o_f_c_",type:"noun"},
+    {w:"often",def:"Frequently; many times",hint:"o_t_n",type:"adverb"},
+    {w:"open",def:"Allowing access; not closed",hint:"o_e_",type:"adjective"},
+    {w:"order",def:"An instruction to do something",hint:"o_d_r",type:"noun"},
+    {w:"paper",def:"A thin material for writing on",hint:"p_p_r",type:"noun"},
+    {w:"parent",def:"A father or mother",hint:"p_r_n_",type:"noun"},
+    {w:"party",def:"A social event or gathering",hint:"p_r_y",type:"noun"},
+    {w:"pencil",def:"A thin writing instrument",hint:"p_n_i_",type:"noun"},
+    {w:"phone",def:"A device for communicating by voice",hint:"p_o_e",type:"noun"},
+    {w:"photo",def:"A picture taken with a camera",hint:"p_o_o",type:"noun"},
+    {w:"picture",def:"A drawing or photograph",hint:"p_c_u_e",type:"noun"},
+    {w:"place",def:"A particular position or location",hint:"p_a_e",type:"noun"},
+    {w:"plant",def:"A living organism that grows in soil",hint:"p_a_t",type:"noun"},
+    {w:"price",def:"The amount of money for buying something",hint:"p_i_e",type:"noun"},
+    {w:"problem",def:"A matter difficult to deal with",hint:"p_o_l_m",type:"noun"},
+    {w:"public",def:"Open to all members of the community",hint:"p_b_i_",type:"adjective"},
+    {w:"push",def:"To exert force on something away from you",hint:"p_s_",type:"verb"},
+    {w:"quick",def:"Moving or doing fast",hint:"q_i_k",type:"adjective"},
+    {w:"quiet",def:"Making little or no noise",hint:"q_i_t",type:"adjective"},
+    {w:"ready",def:"In a state of preparation",hint:"r_a_y",type:"adjective"},
+    {w:"really",def:"In reality; actually",hint:"r_a_l_",type:"adverb"},
+    {w:"reason",def:"A cause or explanation for something",hint:"r_a_o_",type:"noun"},
+    {w:"remember",def:"To bring back to mind",hint:"r_m_m_e_",type:"verb"},
+    {w:"repeat",def:"To say or do something again",hint:"r_p_a_",type:"verb"},
+    {w:"right",def:"Morally correct; the opposite of left",hint:"r_g_t",type:"adjective"},
+    {w:"road",def:"A path for vehicles and people",hint:"r_a_",type:"noun"},
+    {w:"safe",def:"Protected from danger or harm",hint:"s_f_",type:"adjective"},
+    {w:"school",def:"A place for education",hint:"s_h_o_",type:"noun"},
+    {w:"share",def:"To divide and distribute among others",hint:"s_a_e",type:"verb"},
+    {w:"shirt",def:"A garment worn on the upper body",hint:"s_i_t",type:"noun"},
+    {w:"shoes",def:"Coverings worn on the feet",hint:"s_o_s",type:"noun"},
+    {w:"short",def:"Small in length or height",hint:"s_o_t",type:"adjective"},
+    {w:"shower",def:"A device for washing by spraying water",hint:"s_o_e_",type:"noun"},
+    {w:"simple",def:"Easy to understand; not complex",hint:"s_m_l_",type:"adjective"},
+    {w:"sister",def:"A female sibling",hint:"s_s_e_",type:"noun"},
+    {w:"sleep",def:"A natural rest for the body and mind",hint:"s_e_p",type:"verb"},
+    {w:"small",def:"Limited in size; not large",hint:"s_a_l",type:"adjective"},
+    {w:"smart",def:"Having intelligence and good judgment",hint:"s_a_t",type:"adjective"},
+    {w:"smile",def:"A happy expression on the face",hint:"s_i_e",type:"noun"},
+    {w:"social",def:"Relating to society and interaction",hint:"s_c_a_",type:"adjective"},
+    {w:"sorry",def:"Feeling regret or sadness",hint:"s_r_y",type:"adjective"},
+    {w:"special",def:"Better or different from what is usual",hint:"s_e_i_l",type:"adjective"},
+    {w:"spend",def:"To use money to buy something",hint:"s_e_d",type:"verb"},
+    {w:"sport",def:"An activity involving physical competition",hint:"s_o_t",type:"noun"},
+    {w:"stand",def:"To be upright on one's feet",hint:"s_a_d",type:"verb"},
+    {w:"start",def:"To begin an activity or process",hint:"s_a_t",type:"verb"},
+    {w:"still",def:"Not moving; continuing to be",hint:"s_i_l",type:"adjective"},
+    {w:"store",def:"A place where goods are sold",hint:"s_o_e",type:"noun"},
+    {w:"study",def:"To learn by reading and practicing",hint:"s_u_y",type:"verb"},
+    {w:"sugar",def:"A sweet crystalline substance",hint:"s_g_r",type:"noun"},
+    {w:"summer",def:"The warmest season of the year",hint:"s_m_e_",type:"noun"},
+    {w:"table",def:"A piece of furniture with a flat top",hint:"t_b_e",type:"noun"},
+    {w:"teacher",def:"A person who educates others",hint:"t_a_h_r",type:"noun"},
+    {w:"think",def:"To use the mind to reason or reflect",hint:"t_i_k",type:"verb"},
+    {w:"tired",def:"Feeling a need for rest or sleep",hint:"t_r_d",type:"adjective"},
+    {w:"today",def:"On this current day",hint:"t_d_y",type:"adverb"},
+    {w:"travel",def:"To go from one place to another",hint:"t_a_e_",type:"verb"},
+    {w:"trust",def:"Firm belief in someone's reliability",hint:"t_u_t",type:"noun"},
+    {w:"truth",def:"The quality of being true or accurate",hint:"t_u_h",type:"noun"},
+    {w:"useful",def:"Able to be used for a practical purpose",hint:"u_e_u_",type:"adjective"},
+    {w:"village",def:"A small community in a rural area",hint:"v_l_a_e",type:"noun"},
+    {w:"visit",def:"To go to see a person or place",hint:"v_s_t",type:"verb"},
+    {w:"voice",def:"The sound produced when speaking",hint:"v_i_e",type:"noun"},
+    {w:"walk",def:"To move at a regular pace on foot",hint:"w_l_",type:"verb"},
+    {w:"warm",def:"Moderately hot; not cold",hint:"w_r_",type:"adjective"},
+    {w:"water",def:"A clear liquid essential for life",hint:"w_t_r",type:"noun"},
+    {w:"weather",def:"The atmospheric conditions at a place",hint:"w_a_h_r",type:"noun"},
+    {w:"window",def:"An opening in a wall to let in light",hint:"w_n_o_",type:"noun"},
+    {w:"winter",def:"The coldest season of the year",hint:"w_n_e_",type:"noun"},
+    {w:"woman",def:"An adult human female",hint:"w_m_n",type:"noun"},
+    {w:"world",def:"The earth and all life on it",hint:"w_r_d",type:"noun"},
+    {w:"write",def:"To mark letters or words on a surface",hint:"w_i_e",type:"verb"},
+    {w:"wrong",def:"Not correct or accurate",hint:"w_o_g",type:"adjective"},
+    {w:"yellow",def:"The colour of gold or lemons",hint:"y_l_o_",type:"adjective"},
+    {w:"young",def:"Having lived for a short time",hint:"y_o_g",type:"adjective"},
+  ]
+};
+
+const TOTAL_WORDS = WORDS.daily.length + WORDS.important.length + WORDS.improve.length;
+
+// ════════════════════════════════════════════
+// ACHIEVEMENTS
+// ════════════════════════════════════════════
+const ACHIEVEMENTS = [
+  {id:'first',icon:'🌟',name:'First Step',desc:'Answer your first question correctly'},
+  {id:'streak3',icon:'🔥',name:'On Fire!',desc:'Get a 3-word streak'},
+  {id:'streak7',icon:'💥',name:'Unstoppable',desc:'Get a 7-word streak'},
+  {id:'mastered10',icon:'🎯',name:'Word Collector',desc:'Master 10 words'},
+  {id:'mastered25',icon:'📚',name:'Word Scholar',desc:'Master 25 words'},
+  {id:'mastered50',icon:'🏅',name:'Word Expert',desc:'Master 50 words'},
+  {id:'xp100',icon:'⭐',name:'Star Learner',desc:'Earn 100 XP'},
+  {id:'xp500',icon:'🌠',name:'XP Champion',desc:'Earn 500 XP'},
+  {id:'perfect',icon:'💎',name:'Perfectionist',desc:'Score 10/10 on a quiz round'},
+  {id:'sessions5',icon:'🎓',name:'Dedicated',desc:'Complete 5 game sessions'},
+];
+
+// ════════════════════════════════════════════
+// PROFILES
+// ════════════════════════════════════════════
+const STORE_KEY = 'wordright_v3';
+let profiles = [], current = null;
+let chosenAv = '🦁', chosenLv = 'beginner';
+
+function saveProfiles() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(profiles)); } catch(e){}
+}
+function loadProfiles() {
+  try {
+    const d = localStorage.getItem(STORE_KEY);
+    if (d) profiles = JSON.parse(d);
+  } catch(e){ profiles = []; }
+}
+
+function newProfile(name, avatar, level) {
+  return {
+    id: Date.now(),
+    name, avatar, level,
+    xp: 0, streak: 0, bestStreak: 0,
+    masteredWords: [],
+    totalCorrect: 0, totalAttempted: 0,
+    catProgress: { daily:{c:0,t:0}, important:{c:0,t:0}, improve:{c:0,t:0} },
+    weekActivity: Array(28).fill(0),
+    dailyActivity: Array(7).fill(0),
+    sessions: [],
+    achievements: [],
+    joinedAt: Date.now(),
+    lastSeen: Date.now(),
+    daysActive: 1,
+  };
+}
+
+function pickAv(el) {
+  document.querySelectorAll('.av-opt').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel');
+  chosenAv = el.dataset.av;
+  soundClick();
+}
+function pickLv(el, lv) {
+  document.querySelectorAll('.lv-btn').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel');
+  chosenLv = lv;
+  soundClick();
+}
+
+function createProfile() {
+  const name = document.getElementById('nameInp').value.trim();
+  if (!name) {
+    document.getElementById('obErr').style.display = 'block';
+    document.getElementById('nameInp').focus();
+    return;
+  }
+  document.getElementById('obErr').style.display = 'none';
+  const p = newProfile(name, chosenAv, chosenLv);
+  profiles.push(p);
+  saveProfiles();
+  launchGame(p);
+}
+
+function launchGame(p) {
+  current = p;
+  current.lastSeen = Date.now();
+  current.daysActive = Math.max(current.daysActive||1, calcDaysActive());
+  saveProfiles();
+  document.getElementById('onboarding').style.display = 'none';
+  updateHUD();
+  startQuiz();
+  renderProfilePanel();
+  showToast(`Welcome back, ${p.name}! ${p.avatar}`);
+}
+
+function calcDaysActive() {
+  if (!current) return 1;
+  const joined = current.joinedAt || Date.now();
+  return Math.max(1, Math.ceil((Date.now() - joined) / 86400000));
+}
+
+function switchUser() {
+  document.getElementById('profilePanel').classList.remove('open');
+  // Save current first
+  const idx = profiles.findIndex(p => p.id === current.id);
+  if (idx >= 0) profiles[idx] = current;
+  saveProfiles();
+  current = null;
+  document.getElementById('nameInp').value = '';
+  renderSavedProfiles();
+  document.getElementById('onboarding').style.display = 'flex';
+  soundClick();
+}
+
+function deleteProfile() {
+  if (!confirm(`Delete profile "${current.name}"? This cannot be undone.`)) return;
+  profiles = profiles.filter(p => p.id !== current.id);
+  saveProfiles();
+  current = null;
+  document.getElementById('profilePanel').classList.remove('open');
+  renderSavedProfiles();
+  document.getElementById('onboarding').style.display = 'flex';
+  showToast('Profile deleted');
+}
+
+function renderSavedProfiles() {
+  const list = document.getElementById('savedList');
+  const sec = document.getElementById('savedSection');
+  if (profiles.length === 0) { sec.style.display='none'; return; }
+  sec.style.display = 'block';
+  list.innerHTML = '';
+  profiles.forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = 'saved-chip';
+    const acc = p.totalAttempted > 0 ? Math.round((p.totalCorrect/p.totalAttempted)*100) : 0;
+    chip.innerHTML = `<span>${p.avatar}</span><span><b>${p.name}</b></span><span style="color:var(--gold);font-size:.72rem">⭐${p.xp}</span>`;
+    chip.onclick = () => launchGame(p);
+    list.appendChild(chip);
+  });
+}
+
+function togglePanel() {
+  document.getElementById('profilePanel').classList.toggle('open');
+  if (document.getElementById('profilePanel').classList.contains('open')) renderProfilePanel();
+  soundClick();
+}
+
+// ════════════════════════════════════════════
+// HUD & LEVEL
+// ════════════════════════════════════════════
+const LEVEL_THRESHOLDS = [0,100,250,500,900,1500,2500,4000,6000,9000,13000];
+const LEVEL_NAMES = ['Starter','Learner','Explorer','Scholar','Expert','Master','Champion','Legend','Guru','Sage','Maestro'];
+
+function getLevelInfo(xp) {
+  let lv = 0;
+  for (let i = 0; i < LEVEL_THRESHOLDS.length; i++) {
+    if (xp >= LEVEL_THRESHOLDS[i]) lv = i;
+  }
+  const nextXP = LEVEL_THRESHOLDS[lv+1] || LEVEL_THRESHOLDS[lv] + 5000;
+  const prevXP = LEVEL_THRESHOLDS[lv];
+  const pct = Math.min(100, Math.round(((xp - prevXP) / (nextXP - prevXP)) * 100));
+  return { lv: lv+1, name: LEVEL_NAMES[lv], pct, nextXP, prevXP };
+}
+
+function updateHUD() {
+  if (!current) return;
+  const li = getLevelInfo(current.xp);
+  document.getElementById('hAv').textContent = current.avatar;
+  document.getElementById('hName').textContent = current.name;
+  document.getElementById('hLv').textContent = `Lv ${li.lv} ${li.name}`;
+  document.getElementById('hStreak').textContent = current.streak;
+  document.getElementById('hXP').textContent = current.xp;
+  document.getElementById('hMastered').textContent = current.masteredWords.length;
+  document.getElementById('lvBadge').textContent = `Lv ${li.lv}`;
+  document.getElementById('xpFill').style.width = li.pct + '%';
+  document.getElementById('xpLbl').textContent = `${current.xp} / ${li.nextXP} XP`;
+  document.getElementById('skCt').textContent = current.streak;
+  // Save
+  const idx = profiles.findIndex(p => p.id === current.id);
+  if (idx >= 0) profiles[idx] = current;
+  saveProfiles();
+}
+
+// ════════════════════════════════════════════
+// XP & GAMIFICATION
+// ════════════════════════════════════════════
+function awardXP(pts) {
+  if (!current) return;
+  const prevLv = getLevelInfo(current.xp).lv;
+  current.xp += pts;
+  const newLv = getLevelInfo(current.xp).lv;
+  if (newLv > prevLv) {
+    soundLevelUp();
+    showToast(`🎉 Level Up! You're now Level ${newLv} ${getLevelInfo(current.xp).name}!`);
+  }
+  updateHUD();
+}
+
+function checkAchievements() {
+  if (!current) return;
+  const p = current;
+  const toCheck = [
+    {id:'first', cond: p.totalCorrect >= 1},
+    {id:'streak3', cond: p.bestStreak >= 3},
+    {id:'streak7', cond: p.bestStreak >= 7},
+    {id:'mastered10', cond: p.masteredWords.length >= 10},
+    {id:'mastered25', cond: p.masteredWords.length >= 25},
+    {id:'mastered50', cond: p.masteredWords.length >= 50},
+    {id:'xp100', cond: p.xp >= 100},
+    {id:'xp500', cond: p.xp >= 500},
+    {id:'perfect', cond: (p.sessions||[]).some(s => s.correct === s.total && s.total >= 10)},
+    {id:'sessions5', cond: (p.sessions||[]).length >= 5},
+  ];
+  toCheck.forEach(({id, cond}) => {
+    if (cond && !p.achievements.includes(id)) {
+      p.achievements.push(id);
+      const ach = ACHIEVEMENTS.find(a => a.id === id);
+      if (ach) showAchievement(ach);
+    }
+  });
+}
+
+function showAchievement(ach) {
+  document.getElementById('achMoIcon').textContent = ach.icon;
+  document.getElementById('achMoName').textContent = ach.name;
+  document.getElementById('achMoDesc').textContent = ach.desc;
+  document.getElementById('achModal').classList.add('show');
+  soundAchievement();
+  spawnParticles(window.innerWidth/2, window.innerHeight/2, 20);
+}
+
+// ════════════════════════════════════════════
+// PARTICLES & TOAST
+// ════════════════════════════════════════════
+function spawnParticles(x, y, count=12) {
+  const container = document.getElementById('particles');
+  const colors = ['#6366f1','#22d3ee','#f59e0b','#10b981','#a855f7','#ef4444'];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'pt';
+    const size = 6 + Math.random() * 8;
+    el.style.cssText = `width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${x + (Math.random()-0.5)*80}px;top:${y}px;animation-delay:${Math.random()*0.3}s`;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 1500);
+  }
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ════════════════════════════════════════════
+// QUIZ MODE
+// ════════════════════════════════════════════
+let quizQ = [], quizIdx = 0, quizScore = 0, quizXPEarned = 0;
+
+function buildMisspellings(word) {
+  const w = word;
+  const variants = new Set();
+  const rules = [
+    () => w.replace(/ll/, 'l'), () => w.replace(/ss/, 's'), () => w.replace(/rr/, 'r'),
+    () => w.replace(/l(?!l)/, 'll'), () => w.replace(/s(?!s)/, 'ss'),
+    () => w.replace(/ie/, 'ei'), () => w.replace(/ei/, 'ie'),
+    () => w.replace(/ea/, 'ee'), () => w.replace(/ee/, 'ea'),
+    () => w.replace(/ance/, 'ence'), () => w.replace(/ence/, 'ance'),
+    () => w.replace(/tion/, 'sion'), () => w.replace(/sion/, 'tion'),
+    () => w.replace(/ible/, 'able'), () => w.replace(/able/, 'ible'),
+    () => w.replace(/ar$/, 'er'), () => w.replace(/er$/, 'ar'),
+    () => w.endsWith('e') ? w.slice(0,-1) : w+'e',
+    () => { const a=w.split(''); if(a.length>3){[a[1],a[2]]=[a[2],a[1]];} return a.join(''); },
+    () => w.replace(/ph/, 'f'), () => w.replace(/gh/, 'g'),
+    () => w.replace(/kn/, 'n'), () => w.replace(/mb$/, 'm'),
+    () => w.replace(/c(?=[ei])/, 's'), () => w.replace(/que$/, 'k'),
+  ];
+  for (const fn of rules.sort(() => Math.random() - 0.5)) {
+    try { const v = fn(); if (v && v !== w && v.length > 1) variants.add(v); } catch(e){}
+    if (variants.size >= 5) break;
+  }
+  while (variants.size < 3) {
+    const a = w.split('');
+    const i = Math.floor(Math.random() * (a.length - 1));
+    [a[i], a[i+1]] = [a[i+1], a[i]];
+    const v = a.join('');
+    if (v !== w) variants.add(v);
+    else variants.add(w.slice(0,-1) + 'x');
+  }
+  return [...variants].slice(0, 3);
+}
+
+function startQuiz() {
+  const cat = document.getElementById('diffSel').value;
+  const pool = [...WORDS[cat]].sort(() => Math.random() - 0.5).slice(0, 10);
+  quizQ = pool.map(wo => ({...wo, options: [wo.w, ...buildMisspellings(wo.w)].sort(() => Math.random() - 0.5)}));
+  quizIdx = 0; quizScore = 0; quizXPEarned = 0;
+  const labels = {daily:'Daily',important:'Important',improve:'Improve'};
+  const cls = {daily:'bd-d',important:'bd-i',improve:'bd-m'};
+  document.getElementById('quizBadge').textContent = labels[cat];
+  document.getElementById('quizBadge').className = 'badge '+cls[cat];
+  renderQ();
+}
+
+function renderQ() {
+  const q = quizQ[quizIdx];
+  const total = quizQ.length;
+  document.getElementById('qNum').textContent = `Q ${quizIdx+1}/${total}`;
+  document.getElementById('qScore').textContent = `Score: ${quizScore}`;
+  document.getElementById('qPB').style.width = `${(quizIdx/total)*100}%`;
+  document.getElementById('wDef').textContent = q.def;
+  document.getElementById('wPrompt').textContent = `[ ${q.hint} ]`;
+  const grid = document.getElementById('optsGrid');
+  grid.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt'; btn.textContent = opt;
+    btn.onclick = e => pickQ(opt, q.w, q, e);
+    grid.appendChild(btn);
+  });
+  document.getElementById('qFB').className = 'fb';
+  document.getElementById('qNext').className = 'nxt-btn';
+}
+
+function pickQ(chosen, correct, q, evt) {
+  document.querySelectorAll('.opt').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add('correct');
+    if (b.textContent === chosen && chosen !== correct) b.classList.add('wrong');
+  });
+  const cat = document.getElementById('diffSel').value;
+  current.totalAttempted++;
+  current.catProgress[cat].t++;
+  current.weekActivity[27]++;
+  current.dailyActivity[new Date().getDay()]++;
+
+  const fb = document.getElementById('qFB');
+  if (chosen === correct) {
+    current.totalCorrect++;
+    current.catProgress[cat].c++;
+    current.streak++;
+    if (current.streak > current.bestStreak) current.bestStreak = current.streak;
+    if (current.streak >= 3) soundStreak(); else soundCorrect();
+    const bonus = current.streak >= 3 ? 5 : 0;
+    const pts = 10 + bonus;
+    quizXPEarned += pts;
+    quizScore++;
+    if (!current.masteredWords.includes(correct)) current.masteredWords.push(correct);
+    awardXP(pts);
+    fb.className = 'fb cfb show';
+    fb.innerHTML = `✅ <b>Correct!</b> — <i>${q.def}</i> <span style="color:var(--gold);margin-left:6px">+${pts} XP${bonus?' 🔥 Streak Bonus!':''}</span>`;
+    spawnParticles(evt.clientX, evt.clientY, 8);
+    const sc = document.getElementById('skCt');
+    sc.classList.remove('bump');
+    setTimeout(() => sc.classList.add('bump'), 10);
+  } else {
+    current.streak = 0;
+    soundWrong();
+    fb.className = 'fb wfb show';
+    fb.innerHTML = `❌ <b>Wrong.</b> Correct spelling: <b style="color:var(--green)">"${correct}"</b> — <i>${q.def}</i>`;
+  }
+  checkAchievements();
+  updateHUD();
+  document.getElementById('qNext').className = 'nxt-btn show';
+}
+
+function nextQ() {
+  soundClick();
+  quizIdx++;
+  if (quizIdx >= quizQ.length) endQuiz();
+  else renderQ();
+}
+
+function endQuiz() {
+  const pct = Math.round((quizScore/quizQ.length)*100);
+  current.sessions = current.sessions || [];
+  current.sessions.unshift({
+    date: new Date().toLocaleDateString(), mode:'Quiz',
+    correct: quizScore, total: quizQ.length, xp: quizXPEarned,
+    cat: document.getElementById('diffSel').value
+  });
+  if (current.sessions.length > 20) current.sessions = current.sessions.slice(0,20);
+  checkAchievements();
+  saveProfiles();
+
+  document.getElementById('moEmoji').textContent = pct>=80?'🏆':pct>=50?'⭐':'📚';
+  document.getElementById('moTitle').textContent = pct>=80?'Excellent Work!':pct>=50?'Good Effort!':'Keep Practicing!';
+  document.getElementById('moScore').textContent = `${quizScore}/${quizQ.length}`;
+  document.getElementById('moXP').textContent = `+${quizXPEarned}`;
+  document.getElementById('moStreak').textContent = `🔥${current.bestStreak}`;
+  document.getElementById('moAcc').textContent = pct+'%';
+  document.getElementById('moMsg').textContent = pct>=80?`Scored ${pct}%! Excellent spelling skills!`:pct>=50?`Scored ${pct}%. Keep practicing — you're improving!`:`Scored ${pct}%. Consistent practice builds mastery!`;
+  document.getElementById('roundModal').classList.add('show');
+  if (pct === 100) spawnParticles(window.innerWidth/2, window.innerHeight/3, 30);
+}
+
+function closeModal() {
+  document.getElementById('roundModal').classList.remove('show');
+  soundClick();
+}
+
+// ════════════════════════════════════════════
+// SPELLING MODE
+// ════════════════════════════════════════════
+let spQ = [], spIdx = 0, spScore = 0, spXP = 0;
+
+function startSpelling() {
+  const all = [...WORDS.daily,...WORDS.important,...WORDS.improve];
+  spQ = all.sort(() => Math.random() - 0.5).slice(0, 10);
+  spIdx = 0; spScore = 0; spXP = 0;
+  renderSp();
+}
+
+function renderSp() {
+  const q = spQ[spIdx];
+  document.getElementById('spNum').textContent = `Round ${spIdx+1}/10`;
+  document.getElementById('spScore').textContent = `Score: ${spScore}`;
+  document.getElementById('spPB').style.width = `${(spIdx/10)*100}%`;
+  document.getElementById('spDef').textContent = `📖 ${q.def}`;
+  document.getElementById('spHint').textContent = q.hint;
+  const inp = document.getElementById('spInp');
+  inp.value = ''; inp.className = 'sp-inp'; inp.disabled = false;
+  document.getElementById('spFB').className = 'fb';
+  document.getElementById('spNext').className = 'nxt-btn';
+  setTimeout(() => inp.focus(), 50);
+}
+
+function checkSp() {
+  const q = spQ[spIdx];
+  const val = document.getElementById('spInp').value.trim().toLowerCase();
+  const inp = document.getElementById('spInp');
+  inp.disabled = true;
+  current.totalAttempted++;
+  current.weekActivity[27]++;
+  current.dailyActivity[new Date().getDay()]++;
+  const fb = document.getElementById('spFB');
+  if (val === q.w.toLowerCase()) {
+    inp.className = 'sp-inp correct';
+    current.totalCorrect++;
+    current.streak++;
+    if (current.streak > current.bestStreak) current.bestStreak = current.streak;
+    if (current.streak >= 3) soundStreak(); else soundCorrect();
+    const bonus = current.streak >= 3 ? 5 : 0;
+    const pts = 15 + bonus;
+    spXP += pts; spScore++;
+    if (!current.masteredWords.includes(q.w)) current.masteredWords.push(q.w);
+    awardXP(pts);
+    fb.className = 'fb cfb show';
+    fb.innerHTML = `✅ <b>Perfect!</b> "${q.w}" is correct! <span style="color:var(--gold)">+${pts} XP</span>`;
+    spawnParticles(window.innerWidth/2, window.innerHeight/2, 8);
+  } else {
+    inp.className = 'sp-inp wrong';
+    current.streak = 0;
+    soundWrong();
+    fb.className = 'fb wfb show';
+    fb.innerHTML = `❌ You typed "<b>${val||'nothing'}</b>". Correct: <b style="color:var(--green)">"${q.w}"</b>`;
+  }
+  checkAchievements();
+  updateHUD();
+  document.getElementById('spNext').className = 'nxt-btn show';
+}
+
+function nextSp() {
+  soundClick(); spIdx++;
+  if (spIdx >= spQ.length) {
+    const pct = Math.round((spScore/10)*100);
+    current.sessions = current.sessions || [];
+    current.sessions.unshift({date:new Date().toLocaleDateString(),mode:'Spelling',correct:spScore,total:10,xp:spXP,cat:'mixed'});
+    if (current.sessions.length > 20) current.sessions = current.sessions.slice(0,20);
+    checkAchievements(); saveProfiles();
+    document.getElementById('moEmoji').textContent = pct>=80?'🎖️':'📝';
+    document.getElementById('moTitle').textContent = pct>=80?'Spelling Champion!':'Keep Writing!';
+    document.getElementById('moScore').textContent = `${spScore}/10`;
+    document.getElementById('moXP').textContent = `+${spXP}`;
+    document.getElementById('moStreak').textContent = `🔥${current.bestStreak}`;
+    document.getElementById('moAcc').textContent = pct+'%';
+    document.getElementById('moMsg').textContent = `Spelling score: ${pct}%. Typing builds deep memory!`;
+    document.getElementById('roundModal').classList.add('show');
+  } else renderSp();
+}
+
+// ════════════════════════════════════════════
+// LIBRARY
+// ════════════════════════════════════════════
+function renderLib() {
+  const filter = document.getElementById('libFilter').value;
+  const search = document.getElementById('libSearch').value.toLowerCase();
+  let pool = filter==='all' ? [...WORDS.daily,...WORDS.important,...WORDS.improve] : WORDS[filter];
+  if (search) pool = pool.filter(w => w.w.toLowerCase().includes(search) || w.def.toLowerCase().includes(search));
+  const grid = document.getElementById('libGrid');
+  grid.innerHTML = '';
+  pool.slice(0, 200).forEach(wo => {
+    const card = document.createElement('div');
+    const mastered = current && current.masteredWords.includes(wo.w);
+    card.className = 'wcard' + (mastered?' mastered':'');
+    card.innerHTML = `<div class="ww">${wo.w}</div><div class="wt">${wo.type}</div>`;
+    card.title = wo.def;
+    card.onclick = () => { soundClick(); practiceWord(wo); };
+    grid.appendChild(card);
+  });
+}
+
+function practiceWord(wo) {
+  switchTab('quiz');
+  quizQ = [{...wo, options:[wo.w,...buildMisspellings(wo.w)].sort(()=>Math.random()-.5)}];
+  quizIdx = 0; quizScore = 0; quizXPEarned = 0;
+  renderQ();
+}
+
+// ════════════════════════════════════════════
+// PROGRESS TAB
+// ════════════════════════════════════════════
+function renderProgress() {
+  if (!current) return;
+  const p = current;
+  const acc = p.totalAttempted > 0 ? Math.round((p.totalCorrect/p.totalAttempted)*100)+'%' : '—';
+  document.getElementById('pgM').textContent = p.masteredWords.length;
+  document.getElementById('pgXP').textContent = p.xp;
+  document.getElementById('pgAcc').textContent = acc;
+  document.getElementById('pgBS').textContent = p.bestStreak;
+
+  // SIMULATION
+  renderSimulation();
+
+  // CATEGORY BARS
+  const bars = document.getElementById('catBars');
+  bars.innerHTML = '';
+  [{key:'daily',label:'Daily Words',color:'var(--gold)',total:WORDS.daily.length},
+   {key:'important',label:'Important Words',color:'var(--accent)',total:WORDS.important.length},
+   {key:'improve',label:'Improve Daily',color:'var(--green)',total:WORDS.improve.length}
+  ].forEach(c => {
+    const cp = p.catProgress[c.key];
+    const pct = cp.t > 0 ? Math.round((cp.c/cp.t)*100) : 0;
+    bars.innerHTML += `<div class="cat-bw">
+      <div class="cat-lbl"><span>${c.label}</span><span style="color:var(--muted)">${cp.c}/${cp.t} correct (${pct}%)</span></div>
+      <div class="cat-track"><div class="cat-fill" style="width:${pct}%;background:${c.color}"></div></div>
+    </div>`;
+  });
+
+  // HEATMAP
+  const hm = document.getElementById('heatmap');
+  hm.innerHTML = '';
+  const recent = p.weekActivity.slice(-28);
+  while (recent.length < 28) recent.unshift(0);
+  recent.forEach(v => {
+    const cell = document.createElement('div');
+    cell.className = 'hm' + (v===0?'':v<3?' l1':v<7?' l2':v<12?' l3':' l4');
+    cell.title = `${v} answers`;
+    hm.appendChild(cell);
+  });
+
+  // SESSION HISTORY
+  const sl = document.getElementById('shList');
+  if (!p.sessions || p.sessions.length === 0) {
+    sl.innerHTML = '<div style="color:var(--muted);font-size:.83rem;text-align:center;padding:12px">No sessions yet — start playing!</div>';
+  } else {
+    sl.innerHTML = p.sessions.slice(0,15).map(s => `
+      <div class="sh-item">
+        <div><div style="font-weight:700">${s.mode} <span style="font-size:.72rem;color:var(--muted)">${s.cat}</span></div><div class="sh-date">${s.date}</div></div>
+        <div style="text-align:right">
+          <div class="sh-score" style="color:${s.correct/s.total>=.8?'var(--green)':'var(--muted)'}">${s.correct}/${s.total}</div>
+          <div class="sh-xp">+${s.xp} XP</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // LEADERBOARD
+  const players = [
+    {name:p.name,av:p.avatar,xp:p.xp,mastered:p.masteredWords.length,acc:p.totalAttempted>0?Math.round((p.totalCorrect/p.totalAttempted)*100):0,isYou:true},
+    {name:'Priya S.',av:'🦋',xp:Math.max(p.xp+320,320),mastered:Math.min(42,p.masteredWords.length+12),acc:87,isYou:false},
+    {name:'Arjun K.',av:'🦅',xp:Math.max(p.xp+155,155),mastered:Math.min(29,p.masteredWords.length+5),acc:79,isYou:false},
+    {name:'Meera T.',av:'🐼',xp:Math.max(p.xp-60,20),mastered:Math.max(0,p.masteredWords.length-4),acc:71,isYou:false},
+  ].sort((a,b)=>b.xp-a.xp);
+  document.getElementById('lbBody').innerHTML = players.map((pl,i) => {
+    const ranks=['🥇','🥈','🥉','4️⃣'];
+    return `<tr>
+      <td>${ranks[i]||i+1}</td>
+      <td>${pl.av} <b style="color:${pl.isYou?'var(--a2)':'var(--text)'}">${pl.name}${pl.isYou?' (You)':''}</b></td>
+      <td style="color:var(--gold)">${pl.xp}</td>
+      <td style="color:var(--green)">${pl.mastered}</td>
+      <td style="color:var(--muted)">${pl.acc}%</td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+// SIMULATION
+// ════════════════════════════════════════════
+function renderSimulation() {
+  if (!current) return;
+  const p = current;
+  const mastered = p.masteredWords.length;
+  const goal = TOTAL_WORDS;
+  const pct = Math.min(100, Math.round((mastered/goal)*100));
+
+  // animate runner
+  const road = document.getElementById('simRoad');
+  const roadW = road.offsetWidth || 300;
+  const runner = document.getElementById('simRunner');
+  const runnerPct = Math.max(0, Math.min(90, pct));
+  runner.style.left = `calc(${runnerPct}% - 20px)`;
+  document.getElementById('simFill').style.width = pct+'%';
+
+  document.getElementById('simWords').textContent = mastered;
+  document.getElementById('simPct').textContent = pct+'%';
+  document.getElementById('simDays').textContent = p.daysActive || 1;
+
+  // milestones
+  const miles = [
+    {n:10,label:'10 words'},{n:25,label:'25 words'},{n:50,label:'50 words'},
+    {n:100,label:'100 words'},{n:150,label:'All Clear!'},
+  ];
+  const mEl = document.getElementById('simMiles');
+  mEl.innerHTML = miles.map(m => `<div class="sm ${mastered>=m.n?'reached':''}">
+    ${mastered>=m.n?'✅':'⬜'} ${m.label}
+  </div>`).join('');
+}
+
+// ════════════════════════════════════════════
+// PROFILE PANEL
+// ════════════════════════════════════════════
+function renderProfilePanel() {
+  if (!current) return;
+  const p = current;
+  const li = getLevelInfo(p.xp);
+  document.getElementById('ppAv').textContent = p.avatar;
+  document.getElementById('ppName').textContent = p.name;
+  document.getElementById('ppLv').textContent = `Level ${li.lv} · ${li.name}`;
+  document.getElementById('ppSince').textContent = `Joined ${new Date(p.joinedAt||Date.now()).toLocaleDateString()}`;
+  document.getElementById('ppXP').textContent = p.xp;
+  document.getElementById('ppMastered').textContent = p.masteredWords.length;
+  document.getElementById('ppStreak').textContent = p.bestStreak;
+  document.getElementById('ppAcc').textContent = p.totalAttempted>0 ? Math.round((p.totalCorrect/p.totalAttempted)*100)+'%' : '—';
+
+  // Activity chart
+  const chart = document.getElementById('actChart');
+  const lbls = document.getElementById('actLbls');
+  chart.innerHTML = ''; lbls.innerHTML = '';
+  const days = ['S','M','T','W','T','F','S'];
+  const vals = [...(p.dailyActivity || Array(7).fill(0))];
+  const maxV = Math.max(...vals, 1);
+  vals.forEach((v,i) => {
+    const bar = document.createElement('div');
+    bar.className = 'act-bar' + (i===new Date().getDay()?' today':'');
+    bar.style.height = Math.max((v/maxV)*50, 3) + 'px';
+    bar.title = `${v} answers`;
+    chart.appendChild(bar);
+    const lbl = document.createElement('div');
+    lbl.className = 'act-lbl';
+    lbl.textContent = days[i];
+    lbls.appendChild(lbl);
+  });
+
+  // Achievements
+  const al = document.getElementById('achList');
+  al.innerHTML = '';
+  ACHIEVEMENTS.forEach(ach => {
+    const earned = p.achievements.includes(ach.id);
+    const el = document.createElement('div');
+    el.className = 'ach' + (earned?' earned':'');
+    el.innerHTML = `<div class="ach-icon" style="opacity:${earned?1:.3}">${ach.icon}</div>
+      <div><div class="ach-name" style="color:${earned?'var(--gold)':'var(--muted)'}">${ach.name}</div>
+      <div class="ach-desc">${ach.desc}</div></div>`;
+    al.appendChild(el);
+  });
+}
+
+// ════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════
+function switchTab(name) {
+  soundClick();
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['quiz','spelling','library','progress'][i] === name);
+  });
+  ['quiz','spelling','library','progress'].forEach(id => {
+    document.getElementById('tab-'+id).style.display = id===name?'':'none';
+  });
+  if (name==='library') renderLib();
+  if (name==='progress') renderProgress();
+  if (name==='spelling' && spQ.length===0) startSpelling();
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+loadProfiles();
+renderSavedProfiles();
+</script>
+</body>
+</html>
